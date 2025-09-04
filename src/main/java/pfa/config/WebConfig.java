@@ -13,26 +13,28 @@ public class WebConfig {
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        
-        // Allow all origins for development (restrict in production)
-        config.addAllowedOrigin("*");
-        
-        // Allow common HTTP methods
+
+        // Autoriser explicitement l'origine du frontend Angular (pour le développement)
+        config.addAllowedOrigin("http://localhost:4200");
+
+        // Autoriser les méthodes HTTP courantes
         config.addAllowedMethod("GET");
         config.addAllowedMethod("POST");
         config.addAllowedMethod("PUT");
+        config.addAllowedMethod("PATCH");
         config.addAllowedMethod("DELETE");
         config.addAllowedMethod("OPTIONS");
-        
-        // Allow all headers
+
+        // Autoriser tous les en-têtes
         config.addAllowedHeader("*");
-        
-        // Allow credentials
+
+        // Autoriser les credentials (cookies, etc.)
         config.setAllowCredentials(true);
-        
-        // Apply CORS configuration to all endpoints
+
+        // Appliquer la configuration CORS à tous les endpoints
         source.registerCorsConfiguration("/**", config);
-        
+
         return new CorsFilter(source);
     }
 }
+

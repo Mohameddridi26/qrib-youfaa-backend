@@ -37,7 +37,7 @@ public class TableOrderController {
             map.put("specialNotes", order.getSpecialInstructions() != null ? List.of(order.getSpecialInstructions()) : Collections.emptyList());
             map.put("estimatedTime", parseMinutes(order.getPreparationTime()));
             map.put("timeElapsed", calcElapsedMinutes(order.getTimestamp()));
-            map.put("articlesCount", order.getArticlesCount()); // Ajouté
+            map.put("articlesCount", order.getArticlesCount());
             map.put("createdAt", order.getTimestamp());
             map.put("updatedAt", order.getTimestamp());
             return map;
@@ -56,7 +56,7 @@ public class TableOrderController {
                     map.put("specialNotes", order.getSpecialInstructions() != null ? List.of(order.getSpecialInstructions()) : Collections.emptyList());
                     map.put("estimatedTime", parseMinutes(order.getPreparationTime()));
                     map.put("timeElapsed", calcElapsedMinutes(order.getTimestamp()));
-                    map.put("articlesCount", order.getArticlesCount()); // Ajouté
+                    map.put("articlesCount", order.getArticlesCount());
                     map.put("createdAt", order.getTimestamp());
                     map.put("updatedAt", order.getTimestamp());
                     return map;
@@ -81,6 +81,20 @@ public class TableOrderController {
     public ResponseEntity<TableOrder> updateOrder(@PathVariable String id, @Valid @RequestBody TableOrder order) {
         TableOrder updatedOrder = service.updateOrder(id, order);
         return updatedOrder != null ? ResponseEntity.ok(updatedOrder) : ResponseEntity.notFound().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TableOrder> updateOrderStatus(@PathVariable String id, @RequestBody Map<String, String> payload) {
+        System.out.println("Requête PATCH reçue pour l'ID " + id + " avec payload : " + payload);
+        TableOrder order = service.getOrderById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+        String newStatus = payload.get("status");
+        if (newStatus == null || newStatus.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(null);
+        }
+        order.setStatus(newStatus); // Mettre à jour le statut
+        TableOrder updatedOrder = service.updateOrder(id, order); // Sauvegarder dans MongoDB
+        return ResponseEntity.ok(updatedOrder);
     }
 
     @DeleteMapping("/{id}")

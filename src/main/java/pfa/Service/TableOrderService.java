@@ -19,7 +19,7 @@ public class TableOrderService {
     }
 
     public List<TableOrder> getAllOrders() {
-        return repository.findAll(); // Corrige pour utiliser le repository
+        return repository.findAll();
     }
 
     public Optional<TableOrder> getOrderById(String id) {
@@ -37,14 +37,22 @@ public class TableOrderService {
         Optional<TableOrder> optionalOrder = repository.findById(id);
         if (optionalOrder.isPresent()) {
             TableOrder order = optionalOrder.get();
-            order.setTableNumber(orderDetails.getTableNumber());
-            order.setStatus(orderDetails.getStatus());
-            order.setItems(orderDetails.getItems());
-            order.setSpecialInstructions(orderDetails.getSpecialInstructions());
-            order.setPreparationTime(orderDetails.getPreparationTime());
-            order.setArticlesCount(orderDetails.getArticlesCount());
-            return repository.save(order);
+            // Mettre à jour uniquement le statut, laisser les autres champs inchangés
+            if (orderDetails.getStatus() != null) {
+                order.setStatus(orderDetails.getStatus());
+                System.out.println("Updating status for order " + id + " to " + orderDetails.getStatus());
+                try {
+                    return repository.save(order);
+                } catch (Exception e) {
+                    System.out.println("Failed to update order " + id + " due to: " + e.getMessage());
+                    return null; // Ou lever une exception selon votre besoin
+                }
+            } else {
+                System.out.println("No status provided for order " + id + ", update skipped.");
+                return order; // Retourner l'ordre sans modification si pas de statut
+            }
         }
+        System.out.println("Order not found with id: " + id);
         return null;
     }
 
